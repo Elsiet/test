@@ -28,10 +28,12 @@
     .content { flex: 1; overflow: auto; }
     .page { padding: 0 24px 24px; }
     .page-tabs { display: flex; gap: 32px; border-bottom: 1px solid #f0f0f0; margin-bottom: 16px; }
-    .page-tab { background: none; border: 0; padding: 12px 0; font-size: 16px; cursor: pointer; position: relative; }
+    .page-tab { background: none; border: 0; padding: 12px 0; font-size: 16px; cursor: pointer; position: relative; color: #000000a6; }
     .page-tab.active { color: #1677ff; font-weight: 500; }
     .page-tab.active:after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #1677ff; }
-    .count { color: #ff4d4f; font-size: 12px; margin-left: 4px; }
+    .count { color: #ff4d4f; font-size: 12px; margin-left: 4px; font-weight: 600; }
+    .count-monitor { color: #00000073; background: #f5f5f5; border: 1px solid #d9d9d9; border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 6px; font-weight: 500; }
+    .tab-hint { margin: 0 0 14px; font-size: 13px; color: #0000008c; }
     .query-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 16px; }
     .query-item { display: inline-flex; align-items: center; gap: 6px; }
     .query-label { white-space: nowrap; color: #000000a6; font-size: 13px; }
@@ -54,16 +56,17 @@
     .tag-fail { background: #fff2f0; border-color: #ffccc7; color: #cf1322; }
     .tag-warn { background: #fffbe6; border-color: #ffe58f; color: #d48806; }
     .tag-info { background: #e6f4ff; border-color: #91caff; color: #0958d9; }
+    .tag-muted { background: #fafafa; border-color: #d9d9d9; color: #0000008c; }
     .overlay { position: fixed; inset: 0; background: #00000073; display: flex; align-items: flex-start; justify-content: center; padding: 36px 16px; overflow: auto; z-index: 50; }
     .overlay[hidden] { display: none; }
-    .dialog { background: #fff; border-radius: 8px; width: min(1120px, 100%); padding: 20px 24px 24px; box-shadow: 0 9px 28px #0000001a; }
+    .dialog { background: #fff; border-radius: 8px; width: min(1160px, 100%); padding: 20px 24px 24px; box-shadow: 0 9px 28px #0000001a; }
     .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
     .dialog-head h2 { margin: 0; font-size: 16px; }
     .close { background: none; border: 0; font-size: 20px; cursor: pointer; color: #00000073; }
     .detail-grid { display: grid; grid-template-columns: 1fr 1fr; }
     .detail-side { border-left: 1px solid #f0f0f0; margin-left: 8px; padding-left: 24px; }
     h3 { margin: 0 0 12px; font-size: 14px; }
-    .detail-row { display: grid; grid-template-columns: 185px 1fr; gap: 8px; margin-bottom: 10px; font-size: 13px; }
+    .detail-row { display: grid; grid-template-columns: 195px 1fr; gap: 8px; margin-bottom: 10px; font-size: 13px; }
     .detail-row dt { color: #000000a6; }
     .detail-row dd { margin: 0; word-break: break-all; }
     .records { margin-top: 20px; }
@@ -79,6 +82,7 @@
     .danger { color: #fff; background: #ff4d4f; border: 0; border-radius: 6px; height: 32px; padding: 0 16px; cursor: pointer; }
     .ghost { background: #fff; border: 1px solid #d9d9d9; border-radius: 6px; height: 32px; padding: 0 16px; cursor: pointer; }
     .note { color: #000000a6; margin: 12px 0 0; font-size: 13px; }
+    .banner { margin: 0 0 14px; padding: 10px 14px; border-radius: 6px; font-size: 13px; background: #e6f4ff; border: 1px solid #91caff; color: #0958d9; }
     .result { margin: 0 0 10px; font-size: 13px; font-weight: 500; }
     .hidden { display: none; }
     .empty { color: #00000073; padding: 24px 0; text-align: center; }
@@ -99,8 +103,8 @@
         <button class="menu-row static" style="padding-left:24px" type="button">Audit <span class="menu-arrow">›</span></button>
         <button class="menu-row static" style="padding-left:48px" type="button">Deposit KYT</button>
         <button class="menu-row static" style="padding-left:48px" type="button">Withdrawal KYT</button>
-        <button class="menu-row selected" id="nav-deposit" style="padding-left:48px" type="button">Deposit Travel Rule <span class="menu-badge" id="badge-dep">5</span></button>
-        <button class="menu-row" id="nav-withdrawal" style="padding-left:48px" type="button">Withdrawal Travel Rule <span class="menu-badge" id="badge-wd">3</span></button>
+        <button class="menu-row selected" id="nav-deposit" style="padding-left:48px" type="button">Deposit Travel Rule <span class="menu-badge" id="badge-dep">0</span></button>
+        <button class="menu-row" id="nav-withdrawal" style="padding-left:48px" type="button">Withdrawal Travel Rule <span class="menu-badge" id="badge-wd">0</span></button>
       </nav>
       <button class="sider-trigger" type="button">‹</button>
     </aside>
@@ -114,36 +118,44 @@
         <!-- USER ORDER: DEPOSIT -->
         <section class="page hidden" id="page-user-deposit">
           <div class="page-tabs">
-            <button class="page-tab active" type="button">Active Deposits</button>
+            <button class="page-tab active" data-tab="user-dep-active" type="button">Active Deposits</button>
+            <button class="page-tab" data-tab="user-dep-history" type="button">Deposit History</button>
           </div>
-          <div id="user-dep-list"></div>
+          <div id="user-dep-active"></div>
+          <div id="user-dep-history" class="hidden"></div>
         </section>
 
         <!-- USER ORDER: WITHDRAW -->
         <section class="page hidden" id="page-user-withdraw">
           <div class="page-tabs">
-            <button class="page-tab active" type="button">Active Withdrawals</button>
+            <button class="page-tab active" data-tab="user-wd-active" type="button">Active Withdrawals</button>
+            <button class="page-tab" data-tab="user-wd-history" type="button">Withdrawal History</button>
           </div>
-          <div id="user-wd-list"></div>
+          <div id="user-wd-active"></div>
+          <div id="user-wd-history" class="hidden"></div>
         </section>
 
         <!-- DEPOSIT TRAVEL RULE -->
         <section class="page" id="page-deposit">
           <div class="page-tabs">
-            <button class="page-tab active" data-tab="dep-review" type="button">Pending Review <span class="count" id="tab-count-dep">5</span></button>
+            <button class="page-tab active" data-tab="dep-review" type="button">Pending Review <span class="count" id="tab-count-dep">0</span></button>
+            <button class="page-tab" data-tab="dep-monitor" type="button">Monitoring <span class="count-monitor" id="tab-mon-dep">0</span></button>
             <button class="page-tab" data-tab="dep-history" type="button">History</button>
           </div>
           <div id="dep-review"></div>
+          <div id="dep-monitor" class="hidden"></div>
           <div id="dep-history" class="hidden"></div>
         </section>
 
         <!-- WITHDRAWAL TRAVEL RULE -->
         <section class="page hidden" id="page-withdrawal">
           <div class="page-tabs">
-            <button class="page-tab active" data-tab="wd-review" type="button">Pending Review <span class="count" id="tab-count-wd">3</span></button>
+            <button class="page-tab active" data-tab="wd-review" type="button">Pending Review <span class="count" id="tab-count-wd">0</span></button>
+            <button class="page-tab" data-tab="wd-monitor" type="button">Monitoring <span class="count-monitor" id="tab-mon-wd">0</span></button>
             <button class="page-tab" data-tab="wd-history" type="button">History</button>
           </div>
           <div id="wd-review"></div>
+          <div id="wd-monitor" class="hidden"></div>
           <div id="wd-history" class="hidden"></div>
         </section>
       </main>
@@ -164,38 +176,14 @@
   <script>
     const state = {
       orders: [
-        // --- DEPOSIT PENDING REVIEW (oldest first) ---
-        {
-          id: "dep-notmine",
-          direction: "Deposit",
-          tab: "pending",
-          orderId: "FCD30153324622683904",
-          moomooId: "125479323",
-          accountId: "2029484439",
-          createTime: "2026-12-16 16:22:04",
-          asset: "BTC · Bitcoin",
-          quantity: "0.04",
-          address: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
-          counterparty: "Binance",
-          checkStatus: "1 — In Progress",
-          screeningStatus: "COMPLETED",
-          screeningResult: "COMPLETED",
-          reviewReason: "Customer says not mine",
-          supplement: "Not applicable",
-          effRecordId: "TR_301",
-          effProvider: "GTR",
-          effPii: "PASSED",
-          records: [
-            { id: "TR_301", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_301", counterparty: "Binance", role: "RECEIVER", lifecycle: "COMPLETED", pii: "PASSED", effective: true }
-          ],
-          piiDetails: ["Originator name: Matched", "Originator account number: Matched", "Customer response: Confirmed deposit is not theirs"],
-          note: "Travel Rule passed, and the customer said the deposit is not theirs. Final Reject sets 3 — Rejected and flags the deposit for refund.",
-          actions: [{ key: "reject", label: "Final Reject", style: "danger" }]
-        },
+        // ============================================================
+        // DEPOSIT — PENDING REVIEW (oldest first)
+        // ============================================================
         {
           id: "dep-proof",
           direction: "Deposit",
           tab: "pending",
+          matched: true,
           orderId: "FCD30154709655033936",
           moomooId: "124463247",
           accountId: "3873802499",
@@ -207,23 +195,33 @@
           checkStatus: "1 — In Progress",
           screeningStatus: "COMPLETED",
           screeningResult: "INCOMPLETE",
+          failReason: "Missing inbound Travel Rule; proof of control submitted",
           reviewReason: "Proof of control submitted",
+          monitorReason: "",
           supplement: "Submitted",
           supplementFile: "account-statement.png",
           effRecordId: "TR_201",
           effProvider: "GTR",
+          effTransmission: "RECEIVED_INCOMPLETE",
           effPii: "INCOMPLETE",
           records: [
-            { id: "TR_201", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_201", counterparty: "OKX", role: "INITIATOR", lifecycle: "ACTIVE", pii: "INCOMPLETE", effective: true }
+            { id: "TR_201", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_201", counterparty: "OKX", role: "INITIATOR", lifecycle: "ACTIVE", transmission: "RECEIVED_INCOMPLETE", pii: "INCOMPLETE", effective: true }
           ],
-          piiDetails: ["Missing inbound Travel Rule from OKX", "Customer uploaded proof of control: account-statement.png"],
-          note: "Proof of control was uploaded for an above-threshold deposit with no inbound Travel Rule. Approve moves to 2 — Passed; Final Reject moves to 3 — Rejected and flags for refund.",
-          actions: [{ key: "approve", label: "Approve", style: "primary" }, { key: "reject", label: "Final Reject", style: "danger" }]
+          piiDetails: [
+            "Missing inbound Travel Rule from OKX",
+            "Customer uploaded proof of control: account-statement.png"
+          ],
+          note: "Approve moves the deposit to 2 — Passed. Reject sets 3 — Rejected and flags the deposit for refund.",
+          actions: [
+            { key: "approve", label: "Approve", style: "primary" },
+            { key: "reject", label: "Reject", style: "danger" }
+          ]
         },
         {
           id: "dep-conflict",
           direction: "Deposit",
           tab: "pending",
+          matched: true,
           orderId: "FCD3015621101519188480",
           moomooId: "124463247",
           accountId: "3873802499",
@@ -235,51 +233,33 @@
           checkStatus: "1 — In Progress",
           screeningStatus: "COMPLETED",
           screeningResult: "REJECTED",
+          failReason: "Originator name mismatch on effective record TR_101",
           reviewReason: "PII conflict",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_101",
           effProvider: "GTR",
+          effTransmission: "RECEIVED_COMPLETE",
           effPii: "FAILED",
           records: [
-            { id: "TR_101", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_101", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "FAILED", effective: true },
-            { id: "TR_102", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_102", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "PASSED", effective: false, promotable: true }
+            { id: "TR_101", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_101", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "FAILED", effective: true },
+            { id: "TR_102", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_102", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "PASSED", effective: false }
           ],
-          piiDetails: ["TR_101 (GTR): Originator name mismatch (FAILED — blocking at all policy levels)", "TR_102 (Notabene): Originator name and account matched (PASSED)"],
-          note: "Effective record TR_101 is FAILED and non-effective TR_102 is PASSED. Promote TR_102 to make it effective so the deposit can move to 2 — Passed, or Final Reject to flag for refund.",
-          actions: [{ key: "reject", label: "Final Reject", style: "danger" }]
-        },
-        {
-          id: "dep-supp",
-          direction: "Deposit",
-          tab: "pending",
-          orderId: "FCD3015688012349811200",
-          moomooId: "102421143",
-          accountId: "1240338578",
-          createTime: "2026-12-17 11:15:22",
-          asset: "USDT · Ethereum",
-          quantity: "2400",
-          address: "0x3f5CE5FBFe3E9af3971dD833D26bA9b5C936f0bE",
-          counterparty: "Bitget",
-          checkStatus: "1 — In Progress",
-          screeningStatus: "COMPLETED",
-          screeningResult: "INCOMPLETE",
-          reviewReason: "Customer information received",
-          supplement: "Submitted",
-          supplementFile: "originator-declaration.pdf",
-          effRecordId: "TR_215",
-          effProvider: "Notabene",
-          effPii: "INCOMPLETE",
-          records: [
-            { id: "TR_215", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_215", counterparty: "Bitget", role: "RECEIVER", lifecycle: "ACTIVE", pii: "INCOMPLETE", effective: true }
+          piiDetails: [
+            "TR_101 (GTR): Originator name mismatch (FAILED)",
+            "TR_102 (Notabene): Originator name and account matched (PASSED)"
           ],
-          piiDetails: ["Missing mandatory field: Originator residential address", "Customer submitted supplementary info: originator-declaration.pdf"],
-          note: "Customer has submitted the missing information. Review the submission and Approve (2 — Passed) or Final Reject (3 — Rejected, flagged for refund).",
-          actions: [{ key: "approve", label: "Approve", style: "primary" }, { key: "reject", label: "Final Reject", style: "danger" }]
+          note: "Promote sets TR_102 to is_effective = TRUE and TR_101 to FALSE; the order can then be approved to 2 — Passed. Approve (Confirm Match) clears a false mismatch directly to 2 — Passed. Reject sets 3 — Rejected and flags the deposit for refund.",
+          actions: [
+            { key: "approve", label: "Approve", style: "primary" },
+            { key: "reject", label: "Reject", style: "danger" }
+          ]
         },
         {
           id: "dep-post",
           direction: "Deposit",
           tab: "pending",
+          matched: true,
           orderId: "FCD3015711002399100441",
           moomooId: "125479323",
           accountId: "2029484439",
@@ -291,25 +271,138 @@
           checkStatus: "2 — Passed",
           screeningStatus: "COMPLETED",
           screeningResult: "COMPLETED",
+          failReason: "Late FAILED record TR_502 arrived after 2 — Passed",
           reviewReason: "Post-execution conflict",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_501",
           effProvider: "GTR",
+          effTransmission: "RECEIVED_COMPLETE",
           effPii: "PASSED",
           records: [
-            { id: "TR_501", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_501", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "PASSED", effective: true },
-            { id: "TR_502", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_502", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "FAILED", effective: false }
+            { id: "TR_501", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_501", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "PASSED", effective: true },
+            { id: "TR_502", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_502", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "FAILED", effective: false }
           ],
-          piiDetails: ["TR_501 (GTR): PASSED — wallet locked at 2 — Passed", "TR_502 (Notabene): Late FAILED PII mismatch arrived after terminal pass"],
-          note: "Wallet status is locked at 2 — Passed. Resolve closes the exception for audit without changing travel_rule_check_status.",
-          actions: [{ key: "resolve", label: "Resolve", style: "primary" }]
+          piiDetails: [
+            "TR_501 (GTR): PASSED — wallet locked at 2 — Passed",
+            "TR_502 (Notabene): Late FAILED PII mismatch arrived after terminal pass"
+          ],
+          note: "Wallet status is locked at 2 — Passed. Resolve closes the exception for audit and moves the order to History without changing travel_rule_check_status.",
+          actions: [
+            { key: "resolve", label: "Resolve", style: "primary" }
+          ]
         },
 
-        // --- DEPOSIT HISTORY (newest first) ---
+        // ============================================================
+        // DEPOSIT — MONITORING (open checks, no compliance action; oldest first)
+        // ============================================================
+        {
+          id: "dep-mon-unmatched",
+          direction: "Deposit",
+          tab: "monitoring",
+          matched: false,
+          orderId: "",
+          moomooId: "",
+          accountId: "",
+          createTime: "2026-12-17 08:15:42",
+          asset: "",
+          quantity: "",
+          address: "",
+          counterparty: "Binance",
+          checkStatus: "",
+          screeningStatus: "PENDING",
+          screeningResult: "PENDING",
+          failReason: "—",
+          reviewReason: "—",
+          monitorReason: "Unmatched",
+          supplement: "Not applicable",
+          effRecordId: "TR_801",
+          effProvider: "GTR",
+          effTransmission: "RECEIVED_COMPLETE",
+          effPii: "PENDING",
+          records: [
+            { id: "TR_801", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_801", counterparty: "Binance", role: "RECEIVER", lifecycle: "ACTIVE", transmission: "RECEIVED_COMPLETE", pii: "PENDING", effective: false }
+          ],
+          piiDetails: [
+            "Inbound Travel Rule request received before on-chain deposit arrived.",
+            "No wallet order linked yet (wallet_order_id = NULL)."
+          ],
+          note: "Read only. Once the deposit arrives and links to a wallet order, this unmatched row is removed and the wallet order follows the matched tab rules. If the provider closes the record without linking, it moves to History marked Unmatched."
+        },
+        {
+          id: "dep-mon-customer",
+          direction: "Deposit",
+          tab: "monitoring",
+          matched: true,
+          orderId: "FCD30157990011223344",
+          moomooId: "102421143",
+          accountId: "1240338578",
+          createTime: "2026-12-17 15:10:05",
+          asset: "USDT · Ethereum",
+          quantity: "2400",
+          address: "0x3f5CE5FBFe3E9af3971dD833D26bA9b5C936f0bE",
+          counterparty: "Bitget",
+          checkStatus: "1 — In Progress",
+          screeningStatus: "PENDING",
+          screeningResult: "INCOMPLETE",
+          failReason: "Waiting on customer proof of control",
+          reviewReason: "—",
+          monitorReason: "Waiting on customer",
+          supplement: "Not applicable",
+          effRecordId: "TR_215",
+          effProvider: "Notabene",
+          effTransmission: "RECEIVED_INCOMPLETE",
+          effPii: "INCOMPLETE",
+          records: [
+            { id: "TR_215", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_215", counterparty: "Bitget", role: "RECEIVER", lifecycle: "ACTIVE", transmission: "RECEIVED_INCOMPLETE", pii: "INCOMPLETE", effective: true }
+          ],
+          piiDetails: [
+            "Missing mandatory field: Originator residential address",
+            "Customer has not yet uploaded proof of control in the app"
+          ],
+          note: "Waiting on the customer stays on Monitoring at 1 — In Progress and does not increment the Pending Review badge. It moves to Pending Review only after the customer submits and a Pending Review reason applies."
+        },
+        {
+          id: "dep-mon-inprog",
+          direction: "Deposit",
+          tab: "monitoring",
+          matched: true,
+          orderId: "FCD30158004455667788",
+          moomooId: "124463247",
+          accountId: "3873802499",
+          createTime: "2026-12-18 09:05:11",
+          asset: "BTC · Bitcoin",
+          quantity: "0.12",
+          address: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+          counterparty: "Bybit",
+          checkStatus: "1 — In Progress",
+          screeningStatus: "PENDING",
+          screeningResult: "PENDING",
+          failReason: "—",
+          reviewReason: "—",
+          monitorReason: "In progress",
+          supplement: "Not applicable",
+          effRecordId: "TR_812",
+          effProvider: "GTR",
+          effTransmission: "SENT",
+          effPii: "PENDING",
+          records: [
+            { id: "TR_812", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_812", counterparty: "Bybit", role: "INITIATOR", lifecycle: "ACTIVE", transmission: "SENT", pii: "PENDING", effective: true }
+          ],
+          piiDetails: [
+            "Post-tx Travel Rule request sent to Bybit via GTR; awaiting provider response."
+          ],
+          note: "Read only. Leaves Monitoring when a Pending Review reason applies or when the check reaches a History outcome."
+        },
+
+        // ============================================================
+        // DEPOSIT — HISTORY (finished checks only; newest first)
+        // ============================================================
         {
           id: "dep-agree",
           direction: "Deposit",
           tab: "history",
+          matched: true,
           orderId: "FCD3012405054699813888",
           moomooId: "1240338578",
           accountId: "3873802499",
@@ -321,26 +414,30 @@
           checkStatus: "2 — Passed",
           screeningStatus: "COMPLETED",
           screeningResult: "COMPLETED",
+          failReason: "—",
           reviewReason: "—",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_101",
           effProvider: "GTR",
+          effTransmission: "RECEIVED_COMPLETE",
           effPii: "PASSED",
-          resolution: "Auto-resolved (both PASSED; earlier record stayed effective)",
-          operator: "System",
-          actionTime: "2026-12-16 14:18:05",
-          actionReason: "Dual inbound PASSED with no conflicting PII.",
+          resolution: "Passed",
+          operator: "",
+          actionTime: "",
+          actionReason: "",
           records: [
-            { id: "TR_101", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_101", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "PASSED", effective: true },
-            { id: "TR_102", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_102", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "PASSED", effective: false }
+            { id: "TR_101", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_101", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "PASSED", effective: true },
+            { id: "TR_102", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_102", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "PASSED", effective: false }
           ],
-          piiDetails: ["Both GTR and Notabene returned PASSED"],
-          note: "Never entered Pending Review."
+          piiDetails: ["Both GTR and Notabene returned PASSED; earlier record stayed effective."],
+          note: "System-closed pass. Never entered Pending Review, so Operator and Action time are empty."
         },
         {
           id: "dep-l3-switch",
           direction: "Deposit",
           tab: "history",
+          matched: true,
           orderId: "FCD3012404998123400112",
           moomooId: "102421143",
           accountId: "1240338578",
@@ -352,26 +449,30 @@
           checkStatus: "2 — Passed",
           screeningStatus: "COMPLETED",
           screeningResult: "COMPLETED",
+          failReason: "—",
           reviewReason: "—",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_602",
           effProvider: "Notabene",
+          effTransmission: "RECEIVED_COMPLETE",
           effPii: "PASSED",
-          resolution: "Auto-switched at Level 3 (PASSED replaced INCOMPLETE)",
-          operator: "System",
-          actionTime: "2026-12-16 11:45:14",
-          actionReason: "PASSED + INCOMPLETE at Level 3; neither record FAILED.",
+          resolution: "Passed",
+          operator: "",
+          actionTime: "",
+          actionReason: "",
           records: [
-            { id: "TR_601", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_601", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "INCOMPLETE", effective: false },
-            { id: "TR_602", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_602", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "PASSED", effective: true }
+            { id: "TR_601", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_601", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_INCOMPLETE", pii: "INCOMPLETE", effective: false },
+            { id: "TR_602", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_602", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "PASSED", effective: true }
           ],
           piiDetails: ["TR_601 (GTR): INCOMPLETE", "TR_602 (Notabene): PASSED — became effective automatically at Level 3"],
-          note: "Never entered Pending Review."
+          note: "PASSED + INCOMPLETE pair switched on its own. Never entered Pending Review."
         },
         {
           id: "dep-rejected",
           direction: "Deposit",
           tab: "history",
+          matched: true,
           orderId: "FCD3012404226794535936",
           moomooId: "8802145571",
           accountId: "2029484439",
@@ -383,28 +484,68 @@
           checkStatus: "3 — Rejected",
           screeningStatus: "COMPLETED",
           screeningResult: "REJECTED",
+          failReason: "Confirmed originator name mismatch against KYC",
           reviewReason: "PII conflict",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_101",
           effProvider: "GTR",
+          effTransmission: "RECEIVED_COMPLETE",
           effPii: "FAILED",
-          resolution: "Final Reject (flagged for refund)",
+          resolution: "Rejected",
           operator: "compliance.sg01",
           actionTime: "2026-12-15 18:24:31",
-          actionReason: "Confirmed originator name mismatch against KYC.",
+          actionReason: "Confirmed originator name mismatch against KYC. Deposit flagged for refund.",
           records: [
-            { id: "TR_101", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_101", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "FAILED", effective: true },
-            { id: "TR_102", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_102", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", pii: "PASSED", effective: false }
+            { id: "TR_101", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_101", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "FAILED", effective: true },
+            { id: "TR_102", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_102", counterparty: "OKX", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "PASSED", effective: false }
           ],
           piiDetails: ["TR_101 (GTR): Originator name mismatch"],
           note: "Compliance confirmed the mismatch. Deposit flagged for refund."
         },
+        {
+          id: "dep-hist-unmatched-closed",
+          direction: "Deposit",
+          tab: "history",
+          matched: false,
+          orderId: "",
+          moomooId: "",
+          accountId: "",
+          createTime: "2026-12-14 21:05:33",
+          asset: "",
+          quantity: "",
+          address: "",
+          counterparty: "Gate.io",
+          checkStatus: "",
+          screeningStatus: "TERMINATED",
+          screeningResult: "CANCELLED",
+          failReason: "Provider cancelled before on-chain deposit arrived",
+          reviewReason: "—",
+          monitorReason: "",
+          supplement: "Not applicable",
+          effRecordId: "TR_790",
+          effProvider: "GTR",
+          effTransmission: "FAILED",
+          effPii: "NOT_APPLICABLE",
+          resolution: "Terminated",
+          operator: "",
+          actionTime: "",
+          actionReason: "",
+          records: [
+            { id: "TR_790", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_790", counterparty: "Gate.io", role: "RECEIVER", lifecycle: "CANCELLED", transmission: "FAILED", pii: "NOT_APPLICABLE", effective: false }
+          ],
+          piiDetails: ["Provider closed the inbound Travel Rule record; no on-chain deposit was ever linked."],
+          note: "Unmatched record closed by the provider. Stays on History marked Unmatched, read only."
+        },
 
-        // --- WITHDRAWAL PENDING REVIEW (oldest first) ---
+        // ============================================================
+        // WITHDRAWAL — PENDING REVIEW (oldest first)
+        // ============================================================
         {
           id: "wd-post",
           direction: "Withdrawal",
           tab: "pending",
+          matched: true,
           orderId: "FCW76542090354231357",
           moomooId: "102421143",
           accountId: "1240338578",
@@ -416,25 +557,34 @@
           checkStatus: "2 — Passed",
           screeningStatus: "COMPLETED",
           screeningResult: "COMPLETED",
+          failReason: "Late inbound check TR_004 returned FAILED after 2 — Passed",
           reviewReason: "Post-execution conflict",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_003",
           effProvider: "Notabene",
+          effTransmission: "RECEIVED_COMPLETE",
           effPii: "PASSED",
           records: [
-            { id: "TR_001", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_001", counterparty: "OKX SG", role: "INITIATOR", lifecycle: "REDIRECTED", pii: "NOT_SENT", effective: false },
-            { id: "TR_002", parent: "TR_001", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_002", counterparty: "OKX Australia", role: "INITIATOR", lifecycle: "SUPERSEDED", pii: "FAILED", effective: false },
-            { id: "TR_003", parent: "TR_002", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_003", counterparty: "OKX Australia", role: "INITIATOR", lifecycle: "COMPLETED", pii: "PASSED", effective: true },
-            { id: "TR_004", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_004", counterparty: "OKX Australia", role: "RECEIVER", lifecycle: "COMPLETED", pii: "FAILED", effective: false }
+            { id: "TR_001", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_001", counterparty: "OKX SG", role: "INITIATOR", lifecycle: "REDIRECTED", transmission: "NOT_SENT", pii: "NOT_APPLICABLE", effective: false },
+            { id: "TR_002", parent: "TR_001", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_002", counterparty: "OKX Australia", role: "INITIATOR", lifecycle: "SUPERSEDED", transmission: "FAILED", pii: "FAILED", effective: false },
+            { id: "TR_003", parent: "TR_002", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_003", counterparty: "OKX Australia", role: "INITIATOR", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "PASSED", effective: true },
+            { id: "TR_004", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_004", counterparty: "OKX Australia", role: "RECEIVER", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "FAILED", effective: false }
           ],
-          piiDetails: ["TR_003 (Notabene): PASSED — wallet locked at 2 — Passed", "TR_004 (GTR): Later inbound check returned FAILED"],
-          note: "Blocking result arrived after 2 — Passed. Resolve closes the exception while keeping travel_rule_check_status at 2 — Passed.",
-          actions: [{ key: "resolve", label: "Resolve", style: "primary" }]
+          piiDetails: [
+            "TR_003 (Notabene): PASSED — wallet locked at 2 — Passed",
+            "TR_004 (GTR): Later inbound check returned FAILED"
+          ],
+          note: "Blocking result arrived after 2 — Passed. Resolve closes the exception while keeping travel_rule_check_status at 2 — Passed, and moves the order to History.",
+          actions: [
+            { key: "resolve", label: "Resolve", style: "primary" }
+          ]
         },
         {
           id: "wd-channel",
           direction: "Withdrawal",
           tab: "pending",
+          matched: true,
           orderId: "FCW81643882801034114",
           moomooId: "124463247",
           accountId: "3873802499",
@@ -444,24 +594,32 @@
           address: "0x8a3f91c2b04d812e4f1a09c7e2b1d34f567891c2",
           counterparty: "OKX Australia",
           checkStatus: "1 — In Progress",
-          screeningStatus: "PENDING",
-          screeningResult: "PENDING",
+          screeningStatus: "COMPLETED",
+          screeningResult: "FAILED",
+          failReason: "NO_ELIGIBLE_CHANNEL after Wallet instructed Travel Rule to proceed",
           reviewReason: "No eligible channel",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_410",
-          effProvider: "GTR",
-          effPii: "INCOMPLETE",
+          effProvider: "",
+          effTransmission: "NOT_SENT",
+          effPii: "NOT_APPLICABLE",
           records: [
-            { id: "TR_410", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_410", counterparty: "OKX Australia", role: "INITIATOR", lifecycle: "ACTIVE", pii: "INCOMPLETE", effective: true }
+            { id: "TR_410", parent: "—", provider: "", link: "", counterparty: "OKX Australia", role: "INITIATOR", lifecycle: "ACTIVE", transmission: "NOT_SENT", pii: "NOT_APPLICABLE", effective: true }
           ],
-          piiDetails: ["Wallet instructed Travel Rule to proceed; Priority 1 (GTR) and Priority 2 (Notabene) both ineligible (NO_ELIGIBLE_CHANNEL)"],
-          note: "Final Reject sets 3 — Rejected and the withdrawal is not sent.",
-          actions: [{ key: "reject", label: "Final Reject", style: "danger" }]
+          piiDetails: [
+            "Wallet instructed Travel Rule to proceed; Priority 1 (GTR) and Priority 2 (Notabene) both ineligible (NO_ELIGIBLE_CHANNEL)."
+          ],
+          note: "Reject is the only action. Sets 3 — Rejected and the withdrawal is not sent.",
+          actions: [
+            { key: "reject", label: "Reject", style: "danger" }
+          ]
         },
         {
-          id: "wd-supp",
+          id: "wd-conflict",
           direction: "Withdrawal",
           tab: "pending",
+          matched: true,
           orderId: "FCW81643991100234512",
           moomooId: "124463247",
           accountId: "3873802499",
@@ -469,29 +627,137 @@
           asset: "USDC · Ethereum",
           quantity: "4000",
           address: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
-          counterparty: "Gate.io",
+          counterparty: "Binance",
           checkStatus: "1 — In Progress",
           screeningStatus: "COMPLETED",
-          screeningResult: "INCOMPLETE",
-          reviewReason: "Customer information received",
-          supplement: "Submitted",
-          supplementFile: "beneficiary-proof.png",
+          screeningResult: "REJECTED",
+          failReason: "Beneficiary name mismatch reported by counterparty",
+          reviewReason: "PII conflict",
+          monitorReason: "",
+          supplement: "Not applicable",
           effRecordId: "TR_422",
           effProvider: "GTR",
-          effPii: "INCOMPLETE",
+          effTransmission: "RECEIVED_COMPLETE",
+          effPii: "FAILED",
           records: [
-            { id: "TR_422", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_422", counterparty: "Gate.io", role: "INITIATOR", lifecycle: "ACTIVE", pii: "INCOMPLETE", effective: true }
+            { id: "TR_422", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_422", counterparty: "Binance", role: "INITIATOR", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "FAILED", effective: true }
           ],
-          piiDetails: ["Beneficiary account number unsupported by counterparty under Level 3", "Customer submitted supplementary info: beneficiary-proof.png"],
-          note: "Approve releases the withdrawal (2 — Passed). Final Reject stops the send (3 — Rejected).",
-          actions: [{ key: "approve", label: "Approve", style: "primary" }, { key: "reject", label: "Final Reject", style: "danger" }]
+          piiDetails: [
+            "TR_422 (GTR): Beneficiary name mismatch (FAILED)",
+            "No non-effective PASSED record available to promote."
+          ],
+          note: "Approve (Confirm Match) if KYC check confirms a false mismatch, or Reject to set 3 — Rejected so the withdrawal is not sent.",
+          actions: [
+            { key: "approve", label: "Approve", style: "primary" },
+            { key: "reject", label: "Reject", style: "danger" }
+          ]
         },
 
-        // --- WITHDRAWAL HISTORY (newest first) ---
+        // ============================================================
+        // WITHDRAWAL — MONITORING (open checks, no compliance action; oldest first)
+        // ============================================================
+        {
+          id: "wd-mon-customer",
+          direction: "Withdrawal",
+          tab: "monitoring",
+          matched: true,
+          orderId: "FCW81644110099887766",
+          moomooId: "125479323",
+          accountId: "2029484439",
+          createTime: "2026-12-17 16:05:12",
+          asset: "ETH · Hoodi Ethereum",
+          quantity: "0.90",
+          address: "0x91c2a04d812e4f1a09c7e2b1d34f567891c28a3f",
+          counterparty: "OKX Australia",
+          checkStatus: "1 — In Progress",
+          screeningStatus: "PENDING",
+          screeningResult: "PENDING",
+          failReason: "Awaiting customer confirmation of corrected exchange",
+          reviewReason: "—",
+          monitorReason: "Waiting on customer",
+          supplement: "Not applicable",
+          effRecordId: "TR_430",
+          effProvider: "GTR",
+          effTransmission: "NOT_SENT",
+          effPii: "NOT_STARTED",
+          records: [
+            { id: "TR_430", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_430", counterparty: "OKX Australia", role: "INITIATOR", lifecycle: "REDIRECTED", transmission: "NOT_SENT", pii: "NOT_STARTED", effective: true }
+          ],
+          piiDetails: [
+            "Corrected exchange (OKX Australia) is supported.",
+            "Stays with the customer until Wallet instructs Travel Rule to proceed."
+          ],
+          note: "Read only. Waiting on the customer is not a Pending Review row and does not increment the action badge."
+        },
+        {
+          id: "wd-mon-toexec",
+          direction: "Withdrawal",
+          tab: "monitoring",
+          matched: true,
+          orderId: "FCW81644223344556677",
+          moomooId: "102421143",
+          accountId: "1240338578",
+          createTime: "2026-12-18 09:12:40",
+          asset: "USDT · Ethereum",
+          quantity: "1500",
+          address: "0x3f5CE5FBFe3E9af3971dD833D26bA9b5C936f0bE",
+          counterparty: "Bitget",
+          checkStatus: "0 — To Execute",
+          screeningStatus: "NOT_STARTED",
+          screeningResult: "NOT_STARTED",
+          failReason: "—",
+          reviewReason: "—",
+          monitorReason: "To execute",
+          supplement: "Not applicable",
+          effRecordId: "TR_435",
+          effProvider: "Notabene",
+          effTransmission: "NOT_SENT",
+          effPii: "NOT_STARTED",
+          records: [
+            { id: "TR_435", parent: "—", provider: "Notabene", link: "https://dashboard.notabene.id/tx/TR_435", counterparty: "Bitget", role: "INITIATOR", lifecycle: "CREATED", transmission: "NOT_SENT", pii: "NOT_STARTED", effective: true }
+          ],
+          piiDetails: ["TR processing has not commenced yet."],
+          note: "Read only. Leaves Monitoring when a Pending Review reason applies or when the check finishes."
+        },
+        {
+          id: "wd-mon-unmatched",
+          direction: "Withdrawal",
+          tab: "monitoring",
+          matched: false,
+          orderId: "",
+          moomooId: "",
+          accountId: "",
+          createTime: "2026-12-18 09:44:19",
+          asset: "",
+          quantity: "",
+          address: "",
+          counterparty: "OKX",
+          checkStatus: "",
+          screeningStatus: "PENDING",
+          screeningResult: "PENDING",
+          failReason: "—",
+          reviewReason: "—",
+          monitorReason: "Unmatched",
+          supplement: "Not applicable",
+          effRecordId: "TR_850",
+          effProvider: "GTR",
+          effTransmission: "SENT",
+          effPii: "PENDING",
+          records: [
+            { id: "TR_850", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_850", counterparty: "OKX", role: "INITIATOR", lifecycle: "ACTIVE", transmission: "SENT", pii: "PENDING", effective: false }
+          ],
+          piiDetails: ["Initiated Travel Rule record not yet linked to a withdrawal order."],
+          note: "Read only. No action is available until a withdrawal order is linked."
+        },
+
+        // ============================================================
+        // WITHDRAWAL — HISTORY (finished checks only; newest first)
+        // ============================================================
         {
           id: "wd-unsupported",
           direction: "Withdrawal",
           tab: "history",
+          matched: true,
           orderId: "FCW1943782495207705",
           moomooId: "124463247",
           accountId: "3873802499",
@@ -500,28 +766,32 @@
           quantity: "0.75",
           address: "0x91c2a04d812e4f1a09c7e2b1d34f567891c28a3f",
           counterparty: "OKX Japan",
-          checkStatus: "3 — Rejected",
+          checkStatus: "10 — Terminated",
           screeningStatus: "COMPLETED",
-          screeningResult: "REJECTED",
+          screeningResult: "REDIRECTED",
+          failReason: "Unsupported VASP; redirect not continued",
           reviewReason: "—",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_001",
           effProvider: "GTR",
-          effPii: "INCOMPLETE",
-          resolution: "Redirect not continued (unsupported VASP; stays REDIRECTED)",
-          operator: "System",
-          actionTime: "2026-12-16 11:18:42",
-          actionReason: "Address routing resolved OKX Japan; outbound_tr_supported = FALSE. No child record created.",
+          effTransmission: "NOT_SENT",
+          effPii: "NOT_APPLICABLE",
+          resolution: "Redirect not continued",
+          operator: "",
+          actionTime: "",
+          actionReason: "",
           records: [
-            { id: "TR_001", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_001", counterparty: "OKX Japan", role: "INITIATOR", lifecycle: "REDIRECTED", pii: "NOT_SENT", effective: true }
+            { id: "TR_001", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_001", counterparty: "OKX Japan", role: "INITIATOR", lifecycle: "REDIRECTED", transmission: "NOT_SENT", pii: "NOT_APPLICABLE", effective: true }
           ],
-          piiDetails: ["No PII sent. Record stays REDIRECTED and is_effective = TRUE."],
-          note: "Never entered Pending Review."
+          piiDetails: ["No PII sent. Record stays REDIRECTED and is_effective = TRUE. No child record created."],
+          note: "System-closed redirect. Never entered Pending Review, so Operator and Action time are empty."
         },
         {
           id: "wd-mismatch",
           direction: "Withdrawal",
           tab: "history",
+          matched: true,
           orderId: "FCW126179126458382511",
           moomooId: "3873802499",
           accountId: "3873802499",
@@ -533,24 +803,90 @@
           checkStatus: "3 — Rejected",
           screeningStatus: "COMPLETED",
           screeningResult: "REJECTED",
+          failReason: "Beneficiary name mismatch confirmed",
           reviewReason: "PII conflict",
+          monitorReason: "",
           supplement: "Not applicable",
           effRecordId: "TR_001",
           effProvider: "GTR",
+          effTransmission: "RECEIVED_COMPLETE",
           effPii: "FAILED",
-          resolution: "Final Reject (withdrawal not sent)",
+          resolution: "Rejected",
           operator: "compliance.sg02",
           actionTime: "2026-12-15 17:19:04",
-          actionReason: "Beneficiary name mismatch confirmed.",
+          actionReason: "Beneficiary name mismatch confirmed. Withdrawal not sent.",
           records: [
-            { id: "TR_001", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_001", counterparty: "OKX Singapore", role: "INITIATOR", lifecycle: "COMPLETED", pii: "FAILED", effective: true }
+            { id: "TR_001", parent: "—", provider: "GTR", link: "https://portal.globaltravelrule.com/tx/TR_001", counterparty: "OKX Singapore", role: "INITIATOR", lifecycle: "COMPLETED", transmission: "RECEIVED_COMPLETE", pii: "FAILED", effective: true }
           ],
           piiDetails: ["Beneficiary name mismatch (FAILED)"],
           note: "Withdrawal was not sent."
+        },
+
+        // ============================================================
+        // USER ORDER ONLY (-1 Not Required: stays on Deposit/Withdrawal order detail, NOT on Audit TR pages)
+        // ============================================================
+        {
+          id: "dep-not-req",
+          direction: "Deposit",
+          tab: "not_required",
+          matched: true,
+          orderId: "FCD30124000011223344",
+          moomooId: "125479323",
+          accountId: "2029484439",
+          createTime: "2026-12-16 08:30:12",
+          asset: "ETH · Hoodi Ethereum",
+          quantity: "0.05",
+          address: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+          counterparty: "Self-hosted wallet",
+          checkStatus: "-1 — Not Required",
+          screeningStatus: "NOT_REQUIRED",
+          screeningResult: "NOT_REQUIRED",
+          failReason: "—",
+          reviewReason: "—",
+          monitorReason: "",
+          supplement: "Not applicable",
+          effRecordId: "",
+          effProvider: "",
+          effTransmission: "NOT_SENT",
+          effPii: "NOT_APPLICABLE",
+          records: [],
+          piiDetails: ["Transaction is not subject to Travel Rule checks."],
+          note: "Stays on the existing Deposit order detail; not a row on Deposit Travel Rule."
+        },
+        {
+          id: "wd-not-req",
+          direction: "Withdrawal",
+          tab: "not_required",
+          matched: true,
+          orderId: "FCW12617900099887766",
+          moomooId: "124463247",
+          accountId: "3873802499",
+          createTime: "2026-12-16 09:14:55",
+          asset: "USDC · Ethereum",
+          quantity: "120",
+          address: "0x8a3f91c2b04d812e4f1a09c7e2b1d34f567891c2",
+          counterparty: "Self-hosted wallet",
+          checkStatus: "-1 — Not Required",
+          screeningStatus: "NOT_REQUIRED",
+          screeningResult: "NOT_REQUIRED",
+          failReason: "—",
+          reviewReason: "—",
+          monitorReason: "",
+          supplement: "Not applicable",
+          effRecordId: "",
+          effProvider: "",
+          effTransmission: "NOT_SENT",
+          effPii: "NOT_APPLICABLE",
+          records: [],
+          piiDetails: ["Transaction is not subject to Travel Rule checks."],
+          note: "Stays on the existing Withdrawal order detail; not a row on Withdrawal Travel Rule."
         }
       ],
       filters: {
-        "dep-review": {}, "dep-history": {}, "wd-review": {}, "wd-history": {}
+        "user-dep-active": {}, "user-dep-history": {},
+        "user-wd-active": {}, "user-wd-history": {},
+        "dep-review": {}, "dep-monitor": {}, "dep-history": {},
+        "wd-review": {}, "wd-monitor": {}, "wd-history": {}
       }
     };
 
@@ -563,9 +899,26 @@
     }
 
     function piiTag(pii) {
+      if (!pii) return "—";
       if (pii === "PASSED") return '<span class="tag tag-pass">PASSED</span>';
       if (pii === "FAILED") return '<span class="tag tag-fail">FAILED</span>';
+      if (pii === "NOT_APPLICABLE" || pii === "NOT_STARTED") return '<span class="tag tag-muted">' + esc(pii) + '</span>';
       return '<span class="tag tag-warn">' + esc(pii) + '</span>';
+    }
+
+    function matchTag(matched) {
+      return matched
+        ? '<span class="tag tag-info">Matched</span>'
+        : '<span class="tag tag-warn">Unmatched</span>';
+    }
+
+    function statusTag(status) {
+      if (!status) return "—";
+      if (status.indexOf("2 —") === 0) return '<span class="tag tag-pass">' + esc(status) + '</span>';
+      if (status.indexOf("3 —") === 0) return '<span class="tag tag-fail">' + esc(status) + '</span>';
+      if (status.indexOf("1 —") === 0) return '<span class="tag tag-warn">' + esc(status) + '</span>';
+      if (status.indexOf("0 —") === 0) return '<span class="tag tag-info">' + esc(status) + '</span>';
+      return '<span class="tag tag-muted">' + esc(status) + '</span>';
     }
 
     function getRows(direction, tab, f) {
@@ -573,33 +926,67 @@
         if (o.direction !== direction || o.tab !== tab) return false;
         if (f.q) {
           const q = f.q.toLowerCase();
-          if (o.orderId.toLowerCase().indexOf(q) < 0 && o.moomooId.toLowerCase().indexOf(q) < 0 && o.accountId.toLowerCase().indexOf(q) < 0) return false;
+          const hit = (o.orderId || "").toLowerCase().indexOf(q) >= 0 ||
+            (o.moomooId || "").toLowerCase().indexOf(q) >= 0 ||
+            (o.accountId || "").toLowerCase().indexOf(q) >= 0 ||
+            (o.effRecordId || "").toLowerCase().indexOf(q) >= 0;
+          if (!hit) return false;
         }
         if (f.start && o.createTime.slice(0, 10) < f.start) return false;
         if (f.end && o.createTime.slice(0, 10) > f.end) return false;
-        if (f.asset && o.asset.toLowerCase().indexOf(f.asset.toLowerCase()) < 0) return false;
-        if (f.counterparty && o.counterparty.toLowerCase().indexOf(f.counterparty.toLowerCase()) < 0) return false;
+        if (f.asset && (o.asset || "").toLowerCase().indexOf(f.asset.toLowerCase()) < 0) return false;
+        if (f.counterparty && (o.counterparty || "").toLowerCase().indexOf(f.counterparty.toLowerCase()) < 0) return false;
         if (f.status && o.checkStatus !== f.status) return false;
         if (f.reason && o.reviewReason !== f.reason) return false;
+        if (f.monitorReason && o.monitorReason !== f.monitorReason) return false;
+        if (f.match) {
+          if (f.match === "Matched" && !o.matched) return false;
+          if (f.match === "Unmatched" && o.matched) return false;
+        }
         if (f.pii && o.effPii !== f.pii) return false;
         if (f.supplement && o.supplement !== f.supplement) return false;
-        if (f.provider && o.effProvider !== f.provider) return false;
+        if (f.provider) {
+          const p = o.effProvider || "NULL";
+          if (p !== f.provider) return false;
+        }
         return true;
       });
       rows.sort(function (a, b) {
-        return tab === "pending" ? a.createTime.localeCompare(b.createTime) : b.createTime.localeCompare(a.createTime);
+        return tab === "history"
+          ? b.createTime.localeCompare(a.createTime)
+          : a.createTime.localeCompare(b.createTime);
       });
       return rows;
     }
 
     function exportCsv(panelId, direction, tab) {
       const rows = getRows(direction, tab, state.filters[panelId] || {});
-      const headers = tab === "pending"
-        ? ["Effective TR record", "Order ID", "Moomoo ID", "Crypto Account ID", "Create Time (GMT+8)", "Asset", "Quantity", "Counterparty", "TR Check Status", "Review Reason", "Customer Supplement"]
-        : ["Effective TR record", "Order ID", "Moomoo ID", "Crypto Account ID", "Create Time (GMT+8)", "Asset", "Quantity", "Counterparty", "TR Check Status", "Review Reason", "Customer Supplement", "Resolution", "Operator", "Action time"];
+      const baseHeaders = [
+        "Order ID", "Moomoo ID", "Crypto Account ID", "Effective TR record", "TR Provider",
+        "PII Transmission Status", "PII Verification Outcome", "Asset", "Quantity",
+        "Counterparty", "TR Check Status"
+      ];
+      let headers;
+      if (tab === "pending") {
+        headers = baseHeaders.concat(["Review Reason", "Customer Supplement", "Create Time (GMT+8)"]);
+      } else if (tab === "monitoring") {
+        headers = baseHeaders.concat(["Match", "Monitor Reason", "Customer Supplement", "Create Time (GMT+8)"]);
+      } else {
+        headers = baseHeaders.concat(["Match", "Review Reason", "Customer Supplement", "Create Time (GMT+8)", "Resolution", "Operator", "Action time"]);
+      }
       const lines = [headers.join(",")].concat(rows.map(function (o) {
-        const base = [o.effRecordId + " · " + o.effProvider + " · " + o.effPii, o.orderId, o.moomooId, o.accountId, o.createTime, o.asset, o.quantity, o.counterparty, o.checkStatus, o.reviewReason, o.supplement];
-        if (tab === "history") base.push(o.resolution || "", o.operator || "", o.actionTime || "");
+        const base = [
+          o.orderId || "", o.moomooId || "", o.accountId || "", o.effRecordId || "", o.effProvider || "",
+          o.effTransmission || "", o.effPii || "", o.asset || "", o.quantity || "",
+          o.counterparty || "", o.checkStatus || ""
+        ];
+        if (tab === "pending") {
+          base.push(o.reviewReason || "", o.supplement || "", o.createTime || "");
+        } else if (tab === "monitoring") {
+          base.push(o.matched ? "Matched" : "Unmatched", o.monitorReason || "", o.supplement || "", o.createTime || "");
+        } else {
+          base.push(o.matched ? "Matched" : "Unmatched", o.reviewReason || "", o.supplement || "", o.createTime || "", o.resolution || "", o.operator || "", o.actionTime || "");
+        }
         return base.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
       }));
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -613,25 +1000,50 @@
       const container = document.getElementById(panelId);
       const f = state.filters[panelId] || {};
       const rows = getRows(direction, tab, f);
+      const isPending = tab === "pending";
+      const isMon = tab === "monitoring";
       const isHist = tab === "history";
+
       const reasonOptions = direction === "Deposit"
-        ? ["PII conflict", "Customer information received", "Proof of control submitted", "Customer says not mine", "No eligible channel", "Post-execution conflict"]
-        : ["PII conflict", "Customer information received", "No eligible channel", "Post-execution conflict"];
+        ? ["PII conflict", "Proof of control submitted", "No eligible channel", "Post-execution conflict"]
+        : ["PII conflict", "No eligible channel", "Post-execution conflict"];
+      const monitorOptions = ["Waiting on customer", "To execute", "In progress", "Unmatched"];
+      const statusOptions = isPending
+        ? ["1 — In Progress", "2 — Passed"]
+        : (isMon ? ["0 — To Execute", "1 — In Progress"] : ["2 — Passed", "3 — Rejected", "10 — Terminated"]);
+
+      const tabHint = isPending
+        ? "Compliance decision required. Sorted by create time, oldest first."
+        : (isMon
+          ? "Open checks with no compliance action available (waiting on customer, running, or unmatched). View only, oldest first."
+          : "Finished checks only (Passed, Rejected, Terminated, or Redirect not continued). View only, newest first.");
 
       const filterHtml =
         '<form class="query-panel" data-panel="' + panelId + '">' +
-        '<label class="query-item"><span class="query-label">Order / Moomoo / Account:</span><input class="query-input" name="q" value="' + esc(f.q || "") + '" placeholder="Search ID" /></label>' +
+        '<label class="query-item"><span class="query-label">Order / Moomoo / Account / TR ID:</span><input class="query-input" name="q" value="' + esc(f.q || "") + '" placeholder="Search ID" /></label>' +
         '<label class="query-item"><span class="query-label">Create Time:</span><input class="query-input date" type="date" name="start" value="' + esc(f.start || "") + '" /><span>–</span><input class="query-input date" type="date" name="end" value="' + esc(f.end || "") + '" /></label>' +
         '<label class="query-item"><span class="query-label">Asset:</span><input class="query-input" name="asset" value="' + esc(f.asset || "") + '" placeholder="e.g. ETH, USDC" /></label>' +
         '<label class="query-item"><span class="query-label">Counterparty:</span><input class="query-input" name="counterparty" value="' + esc(f.counterparty || "") + '" placeholder="e.g. OKX" /></label>' +
         '<label class="query-item"><span class="query-label">TR Check Status:</span><select name="status"><option value="">All</option>' +
-        ["1 — In Progress", "2 — Passed", "3 — Rejected"].map(function (v) { return '<option' + (f.status === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") +
+        statusOptions.map(function (v) { return '<option' + (f.status === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join("") +
         '</select></label>' +
-        '<label class="query-item"><span class="query-label">Review Reason:</span><select name="reason"><option value="">All</option>' +
-        reasonOptions.map(function (v) { return '<option' + (f.reason === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") +
-        '</select></label>' +
+        (isMon
+          ? '<label class="query-item"><span class="query-label">Match:</span><select name="match"><option value="">All</option>' +
+            ["Matched", "Unmatched"].map(function (v) { return '<option' + (f.match === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") +
+            '</select></label>' +
+            '<label class="query-item"><span class="query-label">Monitor Reason:</span><select name="monitorReason"><option value="">All</option>' +
+            monitorOptions.map(function (v) { return '<option' + (f.monitorReason === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join("") +
+            '</select></label>'
+          : '<label class="query-item"><span class="query-label">Review Reason:</span><select name="reason"><option value="">All</option>' +
+            reasonOptions.map(function (v) { return '<option' + (f.reason === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join("") +
+            '</select></label>' +
+            (isHist
+              ? '<label class="query-item"><span class="query-label">Match:</span><select name="match"><option value="">All</option>' +
+                ["Matched", "Unmatched"].map(function (v) { return '<option' + (f.match === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") +
+                '</select></label>'
+              : '')) +
         '<label class="query-item"><span class="query-label">Effective PII:</span><select name="pii"><option value="">All</option>' +
-        ["PASSED", "FAILED", "INCOMPLETE"].map(function (v) { return '<option' + (f.pii === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") +
+        ["PASSED", "FAILED", "INCOMPLETE", "PENDING", "NOT_STARTED", "NOT_APPLICABLE"].map(function (v) { return '<option' + (f.pii === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") +
         '</select></label>' +
         '<label class="query-item"><span class="query-label">Customer Supplement:</span><select name="supplement"><option value="">All</option>' +
         ["Not applicable", "Submitted"].map(function (v) { return '<option' + (f.supplement === v ? ' selected' : '') + '>' + v + '</option>'; }).join("") +
@@ -643,32 +1055,65 @@
         '<button class="reset-button" type="button" data-reset="' + panelId + '">Reset</button>' +
         '</form>';
 
-      const headCols = '<th>Effective TR record</th><th>Order ID</th><th>Moomoo ID</th><th>Crypto Account ID</th><th>Create Time (GMT+8)</th><th>Asset</th><th>Quantity</th><th>Counterparty</th><th>TR Check Status</th><th>Review Reason</th><th>Customer Supplement</th>' +
-        (isHist ? '<th>Resolution</th><th>Operator</th><th>Action time</th>' : '') + '<th>Operation</th>';
+      let headCols =
+        '<th>Order ID</th><th>Moomoo ID</th><th>Crypto Account ID</th><th>Effective TR record</th><th>TR Provider</th>' +
+        '<th>PII Transmission Status</th><th>PII Verification Outcome</th><th>Asset</th><th>Quantity</th><th>Counterparty</th><th>TR Check Status</th>';
+      if (isPending) {
+        headCols += '<th>Review Reason</th><th>Customer Supplement</th><th>Create Time (GMT+8)</th><th>Operation</th>';
+      } else if (isMon) {
+        headCols += '<th>Match</th><th>Monitor Reason</th><th>Customer Supplement</th><th>Create Time (GMT+8)</th><th>Operation</th>';
+      } else {
+        headCols += '<th>Match</th><th>Review Reason</th><th>Customer Supplement</th><th>Create Time (GMT+8)</th><th>Resolution</th><th>Operator</th><th>Action time</th><th>Operation</th>';
+      }
 
       const bodyRows = rows.map(function (o) {
-        return '<tr>' +
-          '<td>' + o.effRecordId + ' · ' + o.effProvider + ' · ' + piiTag(o.effPii) + '</td>' +
-          '<td>' + o.orderId + '</td>' +
-          '<td>' + o.moomooId + '</td>' +
-          '<td>' + o.accountId + '</td>' +
-          '<td>' + o.createTime + '</td>' +
-          '<td>' + o.asset + '</td>' +
-          '<td>' + o.quantity + '</td>' +
-          '<td>' + o.counterparty + '</td>' +
-          '<td>' + o.checkStatus + '</td>' +
-          '<td>' + o.reviewReason + '</td>' +
-          '<td>' + o.supplement + '</td>' +
-          (isHist ? '<td>' + esc(o.resolution || "—") + '</td><td>' + esc(o.operator || "—") + '</td><td>' + esc(o.actionTime || "—") + '</td>' : '') +
-          '<td><button class="text-link" data-open="' + o.id + '" type="button">Details</button></td>' +
-          '</tr>';
+        let cells =
+          '<td>' + esc(o.orderId || "—") + '</td>' +
+          '<td>' + esc(o.moomooId || "—") + '</td>' +
+          '<td>' + esc(o.accountId || "—") + '</td>' +
+          '<td>' + esc(o.effRecordId || "—") + (o.records.length > 1 ? ' <span class="tag tag-muted">+' + (o.records.length - 1) + '</span>' : '') + '</td>' +
+          '<td>' + esc(o.effProvider || "—") + '</td>' +
+          '<td>' + esc(o.effTransmission || "—") + '</td>' +
+          '<td>' + piiTag(o.effPii) + '</td>' +
+          '<td>' + esc(o.asset || "—") + '</td>' +
+          '<td>' + esc(o.quantity || "—") + '</td>' +
+          '<td>' + esc(o.counterparty || "—") + '</td>' +
+          '<td>' + statusTag(o.checkStatus) + '</td>';
+        if (isPending) {
+          cells +=
+            '<td>' + esc(o.reviewReason || "—") + '</td>' +
+            '<td>' + esc(o.supplement || "—") + '</td>' +
+            '<td>' + esc(o.createTime) + '</td>';
+        } else if (isMon) {
+          cells +=
+            '<td>' + matchTag(o.matched) + '</td>' +
+            '<td>' + esc(o.monitorReason || "—") + '</td>' +
+            '<td>' + esc(o.supplement || "—") + '</td>' +
+            '<td>' + esc(o.createTime) + '</td>';
+        } else {
+          cells +=
+            '<td>' + matchTag(o.matched) + '</td>' +
+            '<td>' + esc(o.reviewReason || "—") + '</td>' +
+            '<td>' + esc(o.supplement || "—") + '</td>' +
+            '<td>' + esc(o.createTime) + '</td>' +
+            '<td>' + esc(o.resolution || "—") + '</td>' +
+            '<td>' + esc(o.operator || "—") + '</td>' +
+            '<td>' + esc(o.actionTime || "—") + '</td>';
+        }
+        cells += '<td><button class="text-link" data-open="' + esc(o.id) + '" type="button">Details</button></td>';
+        return '<tr>' + cells + '</tr>';
       }).join("");
 
+      const emptyMsg = isPending
+        ? "No orders waiting for review."
+        : (isMon ? "No orders to monitor." : "No closed orders.");
+
       container.innerHTML =
+        '<p class="tab-hint">' + tabHint + '</p>' +
         filterHtml +
-        '<div class="table-toolbar"><p class="record-count">No.of Records: ' + rows.length + '</p><button class="export-button" type="button" data-export="' + panelId + '">Export CSV</button></div>' +
+        '<div class="table-toolbar"><p class="record-count">No. of Records: ' + rows.length + '</p><button class="export-button" type="button" data-export="' + panelId + '">Export CSV</button></div>' +
         '<div class="table-wrap"><table><thead><tr>' + headCols + '</tr></thead><tbody>' + bodyRows + '</tbody></table></div>' +
-        (rows.length === 0 ? '<p class="empty">No orders waiting for review.</p>' : '');
+        (rows.length === 0 ? '<p class="empty">' + emptyMsg + '</p>' : '');
 
       const form = container.querySelector("form");
       form.addEventListener("submit", function (e) {
@@ -692,36 +1137,78 @@
     }
 
     function updateBadges() {
-      const depCount = state.orders.filter(function (o) { return o.direction === "Deposit" && o.tab === "pending"; }).length;
-      const wdCount = state.orders.filter(function (o) { return o.direction === "Withdrawal" && o.tab === "pending"; }).length;
-      document.getElementById("badge-dep").textContent = depCount;
-      document.getElementById("tab-count-dep").textContent = depCount;
-      document.getElementById("badge-wd").textContent = wdCount;
-      document.getElementById("tab-count-wd").textContent = wdCount;
+      const depPending = state.orders.filter(function (o) { return o.direction === "Deposit" && o.tab === "pending"; }).length;
+      const wdPending = state.orders.filter(function (o) { return o.direction === "Withdrawal" && o.tab === "pending"; }).length;
+      const depMon = state.orders.filter(function (o) { return o.direction === "Deposit" && o.tab === "monitoring"; }).length;
+      const wdMon = state.orders.filter(function (o) { return o.direction === "Withdrawal" && o.tab === "monitoring"; }).length;
+      document.getElementById("badge-dep").textContent = depPending;
+      document.getElementById("tab-count-dep").textContent = depPending;
+      document.getElementById("tab-mon-dep").textContent = depMon;
+      document.getElementById("badge-wd").textContent = wdPending;
+      document.getElementById("tab-count-wd").textContent = wdPending;
+      document.getElementById("tab-mon-wd").textContent = wdMon;
     }
 
-    function renderUserOrderList(containerId, direction) {
+    function renderUserOrderList(containerId, direction, isHistory) {
       const container = document.getElementById(containerId);
-      const rows = state.orders.filter(function (o) { return o.direction === direction; });
+      const f = state.filters[containerId] || {};
+      const rows = state.orders.filter(function (o) {
+        if (o.direction !== direction || !o.matched) return false;
+        const closed = o.tab === "history" || o.tab === "not_required";
+        if (isHistory ? !closed : closed) return false;
+        if (f.q) {
+          const q = f.q.toLowerCase();
+          if (o.orderId.toLowerCase().indexOf(q) < 0 && o.moomooId.toLowerCase().indexOf(q) < 0) return false;
+        }
+        if (f.status && o.checkStatus !== f.status) return false;
+        return true;
+      });
+
+      const statusList = ["-1 — Not Required", "0 — To Execute", "1 — In Progress", "2 — Passed", "3 — Rejected", "10 — Terminated"];
+      const filterHtml =
+        '<form class="query-panel" data-user-panel="' + containerId + '">' +
+        '<label class="query-item"><span class="query-label">Order / Moomoo ID:</span><input class="query-input" name="q" value="' + esc(f.q || "") + '" placeholder="Search ID" /></label>' +
+        '<label class="query-item"><span class="query-label">Travel Rule Status Check:</span><select name="status"><option value="">All</option>' +
+        statusList.map(function (v) { return '<option' + (f.status === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join("") +
+        '</select></label>' +
+        '<button class="search-button" type="submit">Search</button>' +
+        '<button class="reset-button" type="button" data-user-reset="' + containerId + '">Reset</button>' +
+        '</form>';
+
       const bodyRows = rows.map(function (o) {
-        const exc = o.tab === "pending" ? '<span class="tag tag-fail">' + o.reviewReason + '</span>' : '<span class="tag tag-pass">None</span>';
         return '<tr>' +
-          '<td>' + o.orderId + '</td>' +
-          '<td>' + o.moomooId + '</td>' +
-          '<td>' + o.asset + '</td>' +
-          '<td>' + o.quantity + '</td>' +
-          '<td>' + o.counterparty + '</td>' +
-          '<td>' + o.checkStatus + '</td>' +
-          '<td>' + exc + '</td>' +
-          '<td>' + o.createTime + '</td>' +
-          '<td><button class="text-link" data-user-open="' + o.id + '" type="button">Details</button></td>' +
+          '<td>' + esc(o.orderId) + '</td>' +
+          '<td>' + esc(o.moomooId) + '</td>' +
+          '<td>' + esc(o.asset) + '</td>' +
+          '<td>' + esc(o.quantity) + '</td>' +
+          '<td>' + esc(o.counterparty) + '</td>' +
+          '<td>' + statusTag(o.checkStatus) + '</td>' +
+          '<td>' + esc(o.createTime) + '</td>' +
+          '<td><button class="text-link" data-user-open="' + esc(o.id) + '" type="button">Details</button></td>' +
           '</tr>';
       }).join("");
+
       container.innerHTML =
-        '<div class="table-toolbar"><p class="record-count">No.of Records: ' + rows.length + '</p></div>' +
+        filterHtml +
+        '<div class="table-toolbar"><p class="record-count">No. of Records: ' + rows.length + '</p></div>' +
         '<div class="table-wrap"><table><thead><tr>' +
-        '<th>' + direction + ' Order ID</th><th>Moomoo ID</th><th>Asset</th><th>Qty</th><th>VASP Name</th><th>Travel Rule Status</th><th>TR Exceptions</th><th>Create Time (GMT+8)</th><th>Operation</th>' +
-        '</tr></thead><tbody>' + bodyRows + '</tbody></table></div>';
+        '<th>' + direction + ' Order ID</th><th>Moomoo ID</th><th>Asset</th><th>Qty</th><th>VASP Name</th><th>Travel Rule Status Check</th><th>Create Time (GMT+8)</th><th>Operation</th>' +
+        '</tr></thead><tbody>' + bodyRows + '</tbody></table></div>' +
+        (rows.length === 0 ? '<p class="empty">No matching orders.</p>' : '');
+
+      const form = container.querySelector("form");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const next = {};
+        fd.forEach(function (v, k) { if (v) next[k] = v; });
+        state.filters[containerId] = next;
+        renderUserOrderList(containerId, direction, isHistory);
+      });
+      container.querySelector("[data-user-reset]").addEventListener("click", function () {
+        state.filters[containerId] = {};
+        renderUserOrderList(containerId, direction, isHistory);
+      });
       container.querySelectorAll("[data-user-open]").forEach(function (btn) {
         btn.addEventListener("click", function () { openUserOrderDetail(btn.getAttribute("data-user-open")); });
       });
@@ -731,49 +1218,42 @@
       const o = state.orders.find(function (x) { return x.id === id; });
       if (!o) return;
       const eff = o.records.find(function (r) { return r.effective; }) || o.records[0];
-      const portalLinks = o.records.map(function (r) {
-        return '<a class="text-link" href="' + r.link + '" target="_blank" rel="noopener">' + r.provider + ' (' + r.id + ') ↗</a>';
-      }).join(" &nbsp;|&nbsp; ");
-      const exceptionText = o.tab === "pending"
-        ? '<span class="tag tag-fail">' + o.reviewReason + '</span>'
-        : 'None';
-      const failedReason = o.effPii === "FAILED"
-        ? "PII mismatch on effective record"
-        : (o.reviewReason && o.reviewReason !== "—" ? o.reviewReason : "--");
+      const providerLinkHtml = eff && eff.link
+        ? '<a class="text-link" href="' + esc(eff.link) + '" target="_blank" rel="noopener">' + esc(eff.provider) + ' (' + esc(eff.id) + ') ↗</a>'
+        : "—";
       const auditTarget = o.direction === "Deposit" ? "deposit" : "withdrawal";
       const auditLabel = o.direction === "Deposit" ? "Go to Deposit Travel Rule" : "Go to Withdrawal Travel Rule";
+      const showAuditLink = o.tab !== "not_required";
 
-      document.getElementById("dialog-title").textContent = "Details — " + o.orderId;
+      document.getElementById("dialog-title").textContent = "Operation Details — " + o.orderId;
       const orderLeft =
-        row(o.direction + " Order ID", o.orderId) +
+        row(o.direction + " Order ID", esc(o.orderId)) +
         row("Custodian", "BitGo") +
-        row("VASP Name", o.counterparty) +
-        row("Moomoo ID", o.moomooId) +
-        row("Asset", o.asset) +
-        row("Qty", o.quantity) +
-        row("Wallet Address", o.address);
+        row("VASP Name", esc(o.counterparty)) +
+        row("Moomoo ID", esc(o.moomooId)) +
+        row("Crypto Account ID", esc(o.accountId)) +
+        row("Asset", esc(o.asset)) +
+        row("Qty", esc(o.quantity)) +
+        row("Wallet Address", esc(o.address));
 
       const checksRight =
         row("KYT Status Check", "Pass") +
         row("KYA Status Check", "Pass") +
         row("NSS Status Check", "Pass") +
         row("Verified Address Check", "Pass") +
-        row("Travel Rule Status Check", '<b>' + o.checkStatus + '</b>') +
+        row("Travel Rule Status Check", statusTag(o.checkStatus)) +
         row("Account Status Check", "Pass");
 
       const trCard =
         '<div class="pii-box" style="margin-top:20px;background:#fff;border:1px solid #f0f0f0;">' +
-        '<h3>Travel Rule Status Check</h3>' +
-        row("Travel Rule Status", o.checkStatus) +
-        row("Screening Status", o.screeningStatus) +
-        row("Screening Result", o.screeningResult) +
-        row("Effective TR Record", eff ? (eff.id + " · " + eff.provider + " · " + piiTag(eff.pii)) : "--") +
-        row("Travel Rule Failed Reason", failedReason) +
-        row("Exceptions", exceptionText) +
-        row("Provider Portal Link", portalLinks || "--") +
-        row("Travel Rule Audit Link", '<button class="text-link" type="button" id="go-tr-audit">' + auditLabel + '</button>') +
-        row("Created Time", o.createTime + " (GMT+8)") +
-        row("Finished Time", (o.actionTime || "--") + (o.actionTime ? " (GMT+8)" : "")) +
+        '<h3>Travel Rule Status Check (mapped to is_effective record)</h3>' +
+        row("Travel Rule Check Status", statusTag(o.checkStatus)) +
+        row("Travel Rule Screening Status", esc(o.screeningStatus || "—")) +
+        row("Travel Rule Screening Result", esc(o.screeningResult || "—")) +
+        row("Fail Reason", esc(o.failReason || "—")) +
+        row("Travel Rule Provider", esc((eff && eff.provider) || o.effProvider || "—")) +
+        row("TR Provider link", providerLinkHtml) +
+        (showAuditLink ? row("Audit Module", '<button class="text-link" type="button" id="go-tr-audit">' + auditLabel + '</button>') : "") +
         '</div>';
 
       body.innerHTML =
@@ -782,18 +1262,25 @@
         '<div class="dialog-actions"><div class="action-row"><button class="ghost" type="button" id="cancel-detail">Close</button></div></div>';
       overlay.hidden = false;
       document.getElementById("cancel-detail").addEventListener("click", function () { overlay.hidden = true; });
-      document.getElementById("go-tr-audit").addEventListener("click", function () {
-        overlay.hidden = true;
-        show(auditTarget);
-      });
+      const goBtn = document.getElementById("go-tr-audit");
+      if (goBtn) {
+        goBtn.addEventListener("click", function () {
+          overlay.hidden = true;
+          show(auditTarget);
+        });
+      }
     }
 
     function renderAll() {
-      renderUserOrderList("user-dep-list", "Deposit");
-      renderUserOrderList("user-wd-list", "Withdrawal");
+      renderUserOrderList("user-dep-active", "Deposit", false);
+      renderUserOrderList("user-dep-history", "Deposit", true);
+      renderUserOrderList("user-wd-active", "Withdrawal", false);
+      renderUserOrderList("user-wd-history", "Withdrawal", true);
       renderPanel("dep-review", "Deposit", "pending");
+      renderPanel("dep-monitor", "Deposit", "monitoring");
       renderPanel("dep-history", "Deposit", "history");
       renderPanel("wd-review", "Withdrawal", "pending");
+      renderPanel("wd-monitor", "Withdrawal", "monitoring");
       renderPanel("wd-history", "Withdrawal", "history");
       updateBadges();
     }
@@ -806,66 +1293,95 @@
     }
 
     function nowStamp() {
-      return "2026-12-18 13:40:00";
+      return "2026-12-21 14:45:00";
     }
 
-    function openCase(id) {
+    function openCase(id, flashMsg) {
       const o = state.orders.find(function (x) { return x.id === id; });
       if (!o) return;
       const isPending = o.tab === "pending";
-      document.getElementById("dialog-title").textContent = "Details — " + o.orderId;
+      const isMon = o.tab === "monitoring";
+      const isHist = o.tab === "history";
+      const eff = o.records.find(function (r) { return r.effective; }) || o.records[0];
+      const providerLinkHtml = eff && eff.link
+        ? '<a class="text-link" href="' + esc(eff.link) + '" target="_blank" rel="noopener">' + esc(eff.provider) + ' (' + esc(eff.id) + ') ↗</a>'
+        : "—";
 
-      const leftHtml =
-        row(o.direction + " Order ID", o.orderId) +
-        row("Direction", o.direction) +
-        row("Moomoo ID", o.moomooId) +
-        row("Crypto Account ID", o.accountId) +
-        row("Asset", o.asset) +
-        row("Quantity", o.quantity) +
-        row("Wallet Address", o.address) +
-        row("Counterparty", o.counterparty) +
-        row("Create Time (GMT+8)", o.createTime) +
-        (o.supplementFile ? row("Customer Supplement", '<a class="text-link" href="#" onclick="return false;">' + o.supplementFile + '</a>') : "");
+      document.getElementById("dialog-title").textContent = "Details — " + (o.orderId || o.effRecordId);
+
+      const leftHtml = o.matched
+        ? row("Match", matchTag(true)) +
+          row(o.direction + " Order ID", esc(o.orderId)) +
+          row("Direction", esc(o.direction)) +
+          row("Moomoo ID", esc(o.moomooId)) +
+          row("Crypto Account ID", esc(o.accountId)) +
+          row("Asset", esc(o.asset)) +
+          row("Quantity", esc(o.quantity)) +
+          row("Wallet Address", esc(o.address)) +
+          row("Counterparty", esc(o.counterparty)) +
+          row("Create Time (GMT+8)", esc(o.createTime)) +
+          (o.supplementFile ? row("Customer Supplement", '<a class="text-link" href="#" onclick="return false;">' + esc(o.supplementFile) + '</a>') : "")
+        : row("Match", matchTag(false)) +
+          row("Direction", esc(o.direction)) +
+          row(o.direction + " Order ID", "—") +
+          row("Moomoo ID", "—") +
+          row("Crypto Account ID", "—") +
+          row("Asset", "—") +
+          row("Quantity", "—") +
+          row("Counterparty", esc(o.counterparty || "—")) +
+          row("Record Create Time (GMT+8)", esc(o.createTime));
 
       const rightHtml =
-        row("travel_rule_check_status", o.checkStatus) +
-        row("travel_rule_screening_status", o.screeningStatus) +
-        row("travel_rule_screening_result", o.screeningResult) +
-        row("Review Reason", o.reviewReason) +
-        row("Effective Record", o.effRecordId + " · " + o.effProvider + " · " + o.effPii) +
-        (!isPending ? row("Resolution", esc(o.resolution || "—")) + row("Operator", esc(o.operator || "—")) + row("Action Time", esc(o.actionTime || "—")) + row("Reason", esc(o.actionReason || "—")) : "");
+        row("Travel Rule Check Status", statusTag(o.checkStatus)) +
+        row("Travel Rule Screening Status", esc(o.screeningStatus || "—")) +
+        row("Travel Rule Screening Result", esc(o.screeningResult || "—")) +
+        row("Fail Reason", esc(o.failReason || "—")) +
+        row("Travel Rule Provider", esc(o.effProvider || "—")) +
+        row("TR Provider link", providerLinkHtml) +
+        (isPending ? row("Review Reason", esc(o.reviewReason || "—")) : "") +
+        (isMon ? row("Monitor Reason", esc(o.monitorReason || "—")) : "") +
+        (isHist
+          ? row("Resolution", esc(o.resolution || "—")) +
+            row("Operator", esc(o.operator || "—")) +
+            row("Action Time", esc(o.actionTime || "—")) +
+            row("Reason", esc(o.actionReason || "—"))
+          : "");
 
       const recRows = o.records.map(function (r) {
         const showPromote = isPending && o.reviewReason === "PII conflict" && !r.effective && r.pii === "PASSED";
         return '<tr>' +
-          '<td>' + r.id + '</td>' +
-          '<td>' + r.parent + '</td>' +
-          '<td><a class="text-link" href="' + r.link + '" target="_blank" rel="noopener">' + r.provider + ' ↗</a></td>' +
-          '<td>' + r.counterparty + '</td>' +
-          '<td>' + r.role + '</td>' +
-          '<td>' + r.lifecycle + '</td>' +
+          '<td>' + esc(r.id) + '</td>' +
+          '<td>' + esc(r.parent) + '</td>' +
+          '<td>' + (r.link ? '<a class="text-link" href="' + esc(r.link) + '" target="_blank" rel="noopener">' + esc(r.provider) + ' ↗</a>' : esc(r.provider || "—")) + '</td>' +
+          '<td>' + esc(r.counterparty) + '</td>' +
+          '<td>' + esc(r.role) + '</td>' +
+          '<td>' + esc(r.lifecycle) + '</td>' +
+          '<td>' + esc(r.transmission || "—") + '</td>' +
           '<td>' + piiTag(r.pii) + '</td>' +
           '<td>' + (r.effective ? '<b>TRUE</b>' : 'FALSE') + '</td>' +
-          (isPending ? '<td>' + (showPromote ? '<button class="primary" type="button" data-promote="' + r.id + '">Promote</button>' : '—') + '</td>' : '') +
+          (isPending ? '<td>' + (showPromote ? '<button class="primary" type="button" data-promote="' + esc(r.id) + '">Promote</button>' : '—') + '</td>' : '') +
           '</tr>';
       }).join("");
 
       const recHtml =
         '<div class="records"><h3>TR_TRANSACTION_RECORD (' + o.records.length + ')</h3><div class="table-wrap"><table><thead><tr>' +
-        '<th>tr_record_id</th><th>parent_tr_record_id</th><th>Provider (Portal)</th><th>Counterparty</th><th>Role</th><th>Lifecycle</th><th>PII Outcome</th><th>is_effective</th>' +
+        '<th>tr_record_id</th><th>parent_tr_record_id</th><th>Provider (Portal)</th><th>Counterparty</th><th>Role</th><th>Lifecycle</th><th>PII Transmission</th><th>PII Outcome</th><th>is_effective</th>' +
         (isPending ? '<th>Record Action</th>' : '') +
         '</tr></thead><tbody>' + recRows + '</tbody></table></div></div>';
 
       const piiHtml = '<div class="pii-box"><h4>PII Verification &amp; Supplement Details</h4><ul class="pii-list">' +
-        o.piiDetails.map(function (d) { return '<li>' + d + '</li>'; }).join("") + '</ul></div>';
+        o.piiDetails.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join("") + '</ul></div>';
 
       const actionsHtml = isPending
         ? '<div class="dialog-actions"><label><b>Reason (mandatory)</b><textarea class="reason" id="reason" placeholder="Enter compliance reason before submitting..."></textarea></label><p class="result" id="action-result"></p><div class="action-row">' +
-          o.actions.map(function (a) { return '<button class="' + a.style + '" type="button" data-act="' + a.key + '">' + a.label + '</button>'; }).join("") +
+          o.actions.map(function (a) { return '<button class="' + a.style + '" type="button" data-act="' + a.key + '">' + esc(a.label) + '</button>'; }).join("") +
           '<button class="ghost" type="button" id="cancel-detail">Cancel</button></div></div>'
         : '<div class="dialog-actions"><div class="action-row"><button class="ghost" type="button" id="cancel-detail">Close</button></div></div>';
 
-      body.innerHTML = '<div class="detail-grid"><div><h3>Order Details</h3>' + leftHtml + '</div><div class="detail-side"><h3>Travel Rule Status Check</h3>' + rightHtml + '</div></div>' + recHtml + piiHtml + '<p class="note">' + o.note + '</p>' + actionsHtml;
+      body.innerHTML =
+        (flashMsg ? '<p class="banner">' + esc(flashMsg) + '</p>' : '') +
+        '<div class="detail-grid"><div><h3>Order Details</h3>' + leftHtml + '</div><div class="detail-side"><h3>Travel Rule Status Check</h3>' + rightHtml + '</div></div>' +
+        recHtml + piiHtml + '<p class="note">' + esc(o.note) + '</p>' + actionsHtml;
       overlay.hidden = false;
 
       const cancel = document.getElementById("cancel-detail");
@@ -891,16 +1407,12 @@
           const chosen = o.records.find(function (r) { return r.id === targetId; });
           o.effRecordId = chosen.id;
           o.effProvider = chosen.provider;
+          o.effTransmission = chosen.transmission;
           o.effPii = chosen.pii;
-          o.checkStatus = "2 — Passed";
-          o.screeningResult = "COMPLETED";
-          o.tab = "history";
-          o.resolution = "Promoted " + chosen.id + " → 2 — Passed";
-          o.operator = "elsieteng";
-          o.actionTime = nowStamp();
-          o.actionReason = reason;
+          o.failReason = "Promoted " + chosen.id + " to is_effective = TRUE (" + reason + ")";
+          o.piiDetails.push("Promoted " + chosen.id + " to is_effective = TRUE by elsieteng (" + nowStamp() + "): " + reason);
           renderAll();
-          overlay.hidden = true;
+          openCase(o.id, "Promoted " + chosen.id + " to is_effective = TRUE. Wallet status remains 1 — In Progress until you click Approve.");
         });
       });
 
@@ -912,13 +1424,14 @@
           if (act === "approve") {
             o.checkStatus = "2 — Passed";
             o.screeningResult = "COMPLETED";
-            o.resolution = "Approved → 2 — Passed";
+            o.failReason = "—";
+            o.resolution = "Passed";
           } else if (act === "reject") {
             o.checkStatus = "3 — Rejected";
             o.screeningResult = "REJECTED";
-            o.resolution = o.direction === "Deposit" ? "Final Reject (flagged for refund)" : "Final Reject (withdrawal not sent)";
+            o.resolution = "Rejected";
           } else if (act === "resolve") {
-            o.resolution = "Post-execution conflict resolved (status stays 2 — Passed)";
+            o.resolution = "Passed";
           }
           o.tab = "history";
           o.operator = "elsieteng";
