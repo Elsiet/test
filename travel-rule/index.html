@@ -968,7 +968,6 @@
           '<td>' + esc(o.asset) + '</td>' +
           '<td>' + esc(o.quantity) + '</td>' +
           '<td>' + esc(o.counterparty) + '</td>' +
-          '<td>' + statusTag(o.checkStatus) + '</td>' +
           '<td>' + esc(SCREENING_LABELS[o.screeningResult] || "—") + '</td>' +
           '<td>' + esc(o.createTime) + '</td>' +
           '<td><button class="text-link" data-user-open="' + esc(o.id) + '" type="button">Details</button></td>' +
@@ -979,7 +978,7 @@
         filterHtml +
         '<div class="table-toolbar"><p class="record-count">No. of Records: ' + rows.length + '</p></div>' +
         '<div class="table-wrap"><table><thead><tr>' +
-        '<th>' + direction + ' Order ID</th><th>Moomoo ID</th><th>Asset</th><th>Qty</th><th>VASP Name</th><th>Travel Rule Check Status</th><th>Travel Rule Screening Result</th><th>Create Time (GMT+8)</th><th>Operation</th>' +
+        '<th>' + direction + ' Order ID</th><th>Moomoo ID</th><th>Asset</th><th>Qty</th><th>VASP Name</th><th>Travel Rule Screening Result</th><th>Create Time (GMT+8)</th><th>Operation</th>' +
         '</tr></thead><tbody>' + bodyRows + '</tbody></table></div>' +
         (rows.length === 0 ? '<p class="empty">No matching orders.</p>' : '');
 
